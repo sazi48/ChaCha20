@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ChAcHa/ChAcHa.vcxproj" Id="ff78a666-99eb-418c-beea-9b2d778e7317" />
+</Solution>

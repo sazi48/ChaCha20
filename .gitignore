@@ -1,0 +1,12 @@
+.vs/
+Debug/
+Release/
+x64/
+Win32/
+*.user
+*.obj
+*.pdb
+*.exe
+*.ilk
+encrypted.bin
+decrypted.txt
