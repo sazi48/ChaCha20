@@ -1,4 +1,3 @@
-// Пример(ключ, nonce) взял из RFC 7539, счётчик = 1, потому что алгаритм без Poly1305
 
 #define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
@@ -10,22 +9,22 @@
 #include <windows.h>
 #include "ChaCha20.h"
 
-// Начальное состояние ChaCha20: "expand 32-byte k"
+// Key ChaCha20: "expand 32-byte k"
 void chacha20_init(uint32_t* state, const uint8_t* key, const uint8_t* nonce, uint32_t counter) {
     state[0] = 0x61707865;
     state[1] = 0x3320646e;
     state[2] = 0x79622d32;
     state[3] = 0x6b206574;
 
-    // Ключ (256 бит = 8 слов)
+    
     for (int i = 0; i < 8; i++) {
         state[4 + i] = ((uint32_t*)key)[i];
     }
 
-    // Счётчик
+    
     state[12] = counter;
 
-    // Nonce (96 бит = 3 слова)
+    
     for (int i = 0; i < 3; i++) {
         state[13 + i] = ((uint32_t*)nonce)[i];
     }
@@ -39,19 +38,19 @@ void printBlock(const char* label, const uint32_t* data) {
     std::cout << std::dec << std::endl;
 }
 
-// XOR данных с ключевым потоком
+// XOR 
 void xorWithKeystream(uint8_t* data, size_t dataLen, const uint8_t* key, const uint8_t* nonce) {
     uint32_t state[16], keystream[16];
     uint32_t counter = 1;
     size_t pos = 0;
 
     while (pos < dataLen) {
-        // Генерируем блок ключевого потока
+        
         chacha20_init(state, key, nonce, counter);
         memcpy(keystream, state, 64);
         chacha20_block(keystream, state);
 
-        // XOR с данными
+        // XOR Г± Г¤Г Г­Г­Г»Г¬ГЁ
         for (int i = 0; i < 64 && pos < dataLen; i++, pos++) {
             data[pos] ^= ((uint8_t*)state)[i];
         }
@@ -62,10 +61,10 @@ void xorWithKeystream(uint8_t* data, size_t dataLen, const uint8_t* key, const u
 
 void processFileChaCha(const char* inputFileName, const char* outputFileName,
     const uint8_t* key, const uint8_t* nonce) {
-    // Читаем файл
+    
     std::ifstream inputFile(inputFileName, std::ios::binary);
     if (!inputFile) {
-        std::cerr << "Ошибка: не удалось открыть " << inputFileName << "\n";
+        std::cerr << "ГЋГёГЁГЎГЄГ : Г­ГҐ ГіГ¤Г Г«Г®Г±Гј Г®ГІГЄГ°Г»ГІГј " << inputFileName << "\n";
         return;
     }
 
@@ -77,17 +76,17 @@ void processFileChaCha(const char* inputFileName, const char* outputFileName,
     inputFile.read((char*)buffer, fileSize);
     inputFile.close();
 
-    std::cout << "Размер файла: " << fileSize << " байт\n";
+    std::cout << "ГђГ Г§Г¬ГҐГ° ГґГ Г©Г«Г : " << fileSize << " ГЎГ Г©ГІ\n";
 
-    // Шифруем/расшифровываем (XOR с ключевым потоком)
+    
     xorWithKeystream(buffer, fileSize, key, nonce);
 
-    // Записываем результат
+    
     std::ofstream outputFile(outputFileName, std::ios::binary);
     outputFile.write((char*)buffer, fileSize);
     outputFile.close();
 
-    std::cout << "Результат записан в " << outputFileName << "\n";
+    std::cout << "ГђГҐГ§ГіГ«ГјГІГ ГІ Г§Г ГЇГЁГ±Г Г­ Гў " << outputFileName << "\n";
 
     delete[] buffer;
 }
@@ -98,9 +97,9 @@ int main() {
     setlocale(LC_ALL, "Russian");
 
 
-    std::cout << "  ChaCha20 — ПОТОКОВОЕ ШИФРОВАНИЕ\n";
+    std::cout << "  ChaCha20 вЂ” ГЏГЋГ’ГЋГЉГЋГ‚ГЋГ… ГГ€Г”ГђГЋГ‚ГЂГЌГ€Г…\n";
 
-    // Ключ (256 бит)
+    
     uint8_t key[32] = {
         0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
         0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
@@ -108,23 +107,23 @@ int main() {
         0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f
     };
 
-    // Nonce (96 бит)
+    // Nonce
     uint8_t nonce[12] = {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4a,
         0x00, 0x00, 0x00, 0x00
     };
 
-    // Шифрование
-    std::cout << "ШИФРОВАНИЕ\n";
+    
+    std::cout << "ГГ€Г”ГђГЋГ‚ГЂГЌГ€Г…\n";
     processFileChaCha("input.txt", "encrypted.bin", key, nonce);
 
-    // Расшифрование (тот же XOR)
-    std::cout << "\nРАСШИФРОВАНИЕ\n";
+    
+    std::cout << "\nГђГЂГ‘ГГ€Г”ГђГЋГ‚ГЂГЌГ€Г…\n";
     processFileChaCha("encrypted.bin", "decrypted.txt", key, nonce);
 
-    std::cout << "\nГотово! Всё работает!\n";
+    std::cout << "\nГѓГ®ГІГ®ГўГ®! Г‚Г±Вё Г°Г ГЎГ®ГІГ ГҐГІ!\n";
 
-    std::cout << "\nНажмите Enter...";
+    std::cout << "\nГЌГ Г¦Г¬ГЁГІГҐ Enter...";
     std::cin.get();
     return 0;
 }
