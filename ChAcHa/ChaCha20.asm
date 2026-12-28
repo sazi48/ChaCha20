@@ -4,8 +4,6 @@
 
 PUBLIC chacha20_block
 
-; void chacha20_block(const uint32_t* input, uint32_t* output)
-; Выполняет 20 раундов ChaCha (10 двойных раундов)
 
 chacha20_block PROC
     push ebp
@@ -14,18 +12,18 @@ chacha20_block PROC
     push esi
     push edi
     
-    mov esi, [ebp + 8]      ; esi = input (начальное состояние)
-    mov edi, [ebp + 12]     ; edi = output (результат)
+    mov esi, [ebp + 8]      
+    mov edi, [ebp + 12]     
     
-    ; Копируем входное состояние в локальные переменные (стек)
-    sub esp, 64             ; 16 * 4 байта
+    
+    sub esp, 64             
     mov ecx, 16
 copy_loop:
     mov eax, [esi + ecx*4 - 4]
     mov [esp + ecx*4 - 4], eax
     loop copy_loop
         
-    mov ecx, 10             ; 10 двойных раундов (всего 20 раундов)
+    mov ecx, 10             
     
 round_loop:
     ;COLUMN ROUND
@@ -287,12 +285,11 @@ round_loop:
     dec ecx
     jnz round_loop
     
-    ; Складываем с исходным состоянием и записываем в output
     mov ecx, 16
 final_loop:
-    mov eax, [esp + ecx*4 - 4]  ; обработанное состояние
-    add eax, [esi + ecx*4 - 4]  ; + исходное состояние
-    mov [edi + ecx*4 - 4], eax  ; ? output
+    mov eax, [esp + ecx*4 - 4]  
+    add eax, [esi + ecx*4 - 4]  
+    mov [edi + ecx*4 - 4], eax  
     loop final_loop
     
     add esp, 64
